@@ -8,12 +8,11 @@ class Program
 {
     public static void Main(string[] args)
     {
+        Currency cur = new();
         CreditCardPayment cc = new();
         PaypalPayment pp = new();
-        cc.CardNumber = 2225986336779995;
-        pp.Amount = 244;
-        pp.Currency = "DKK";
-        pp.Email = "dinmorsflapper@gmail.dk";
+
+        var emailReq = new EmailAddressAttribute();
 
         string? answerString = null;
         string? input;
@@ -44,6 +43,7 @@ class Program
                         break;
                     default:
                         Console.WriteLine("Invalid number option");
+                        Thread.Sleep(500);
                         continue;
                 }
                 break; 
@@ -61,6 +61,7 @@ class Program
             else
             {
                 Console.WriteLine("Invalid option");
+                Thread.Sleep(500);
                 continue;
             }
         }
@@ -68,6 +69,63 @@ class Program
         
         if (answerString == "paypal")
         {
+            Console.Clear();
+            while (true)
+            {
+                Console.Write("Please enter the desired email: ");
+                string? emailInput = Console.ReadLine()?.Trim()?.ToLower();
+
+                if(emailReq.IsValid(emailInput))
+                {
+                    pp.Email = emailInput;
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Please enter a valid email");
+                    Thread.Sleep(500);
+                    continue;
+                }
+            }
+
+            while (true)
+            {
+                Console.WriteLine();
+                Console.Write("Please enter the desired transaction amount: ");
+                string? transAmountInput = Console.ReadLine();
+
+                if(int.TryParse(transAmountInput, out int transAmount))
+                {
+                    pp.Amount = transAmount;
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("The desired amount either exceeds the max amount or is invalid");
+                    Thread.Sleep(500);
+                    continue;
+                }
+            }
+
+            while (true)
+            {
+                Console.WriteLine();
+                Console.WriteLine("Please enter the desired currency: ");
+                string? currencyInput = Console.ReadLine()?.ToUpper();
+
+                if (cur.currency.Contains(currencyInput))
+                {
+                    pp.Currency = currencyInput;
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("The desired currency is either not supported or invalid");
+                    Thread.Sleep(500);
+                    continue;
+                }
+            }
+
             pp.ProcessPayment();
         }
         else if (answerString == "creditcard")
@@ -83,18 +141,21 @@ class Program
                 if (string.IsNullOrWhiteSpace(ccInput))
                 {
                     Console.WriteLine("You must enter something!");
+                    Thread.Sleep(500);
                     continue;
                 }
 
                 if (ccInput.Length != 16)
                 {
                     Console.WriteLine("Please write a valid card number of 16 digits");
+                    Thread.Sleep(500);
                     continue;
                 }
 
                 if (!long.TryParse(ccInput, out long ccNumber))
                 {
                     Console.WriteLine("Invalid credit card number, digits only");
+                    Thread.Sleep(500);
                     continue;
                 }
 
